@@ -5,6 +5,9 @@ export const IMAGENES_LUGARES = [
   "https://images.unsplash.com/photo-1561214115-f2f134cc4912?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80",
   "https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&w=800&q=80",
+  "https://images.unsplash.com/photo-1559827260-dc66d43bef33?auto=format&fit=crop&w=800&q=80",
+  "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=800&q=80",
+  "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80",
 ];
 
 export const IMAGENES_EXTRA = [
@@ -13,6 +16,9 @@ export const IMAGENES_EXTRA = [
   "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=400&q=80",
   "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=400&q=80",
   "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=400&q=80",
+  "https://images.unsplash.com/photo-1578894381163-e72c17f2d45f?auto=format&fit=crop&w=400&q=80",
+  "https://images.unsplash.com/photo-1605649487212-47bdab064df7?auto=format&fit=crop&w=400&q=80",
+  "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=400&q=80",
 ];
 
 export type CategoriaId = "comida" | "rumba" | "cultura" | "gratis";
@@ -46,6 +52,10 @@ export interface Lugar {
   horarioSlots?: HorarioSlot[];
   direccion: string;
   telefono?: string;
+  /** Enlace al sitio web del lugar */
+  sitioWeb?: string;
+  /** Enlace para reservar (mesa, entrada, etc.) */
+  reservaUrl?: string;
   /** Coordenadas para el mapa (Barranquilla) */
   lat: number;
   lng: number;
@@ -101,6 +111,7 @@ export const LUGARES_BARRANQUILLA: Lugar[] = [
     horario: "Mar–Dom 9:00 a. m. – 5:00 p. m.",
     horarioSlots: [{ dias: [0, 2, 3, 4, 5, 6], desde: "09:00", hasta: "17:00" }],
     direccion: "Carrera 54 #49B-39, Barranquilla",
+    sitioWeb: "https://www.carnavaldebarranquilla.org",
     lat: 10.9885,
     lng: -74.781,
   },
@@ -119,6 +130,8 @@ export const LUGARES_BARRANQUILLA: Lugar[] = [
     horarioSlots: [{ dias: [0, 1, 2, 3, 4, 5, 6], desde: "12:00", hasta: "23:00" }],
     direccion: "Carrera 51B #84-220, Barranquilla",
     telefono: "+57 305 987 6543",
+    sitioWeb: "https://ejemplo-restaurante.com",
+    reservaUrl: "https://ejemplo-restaurante.com/reservas",
     lat: 10.992,
     lng: -74.775,
   },
@@ -138,6 +151,58 @@ export const LUGARES_BARRANQUILLA: Lugar[] = [
     direccion: "Malecón del Río, Módulo 5, Barranquilla",
     lat: 10.987,
     lng: -74.789,
+  },
+  {
+    id: "6",
+    nombre: "Parque Cultural del Caribe",
+    categoria: "cultura",
+    precio: "$$",
+    precioDesde: "Desde $12.000",
+    distancia: "3.5 km",
+    imagen: IMAGENES_LUGARES[5],
+    imagenesExtra: [IMAGENES_EXTRA[5], IMAGENES_EXTRA[6]],
+    descripcion:
+      "Espacio dedicado a la historia y la cultura del Caribe colombiano. Exposiciones, talleres y eventos que celebran la identidad regional. Ideal para una tarde de aprendizaje y diversión en familia.",
+    horario: "Mar–Dom 9:00 a. m. – 6:00 p. m.",
+    horarioSlots: [{ dias: [0, 2, 3, 4, 5, 6], desde: "09:00", hasta: "18:00" }],
+    direccion: "Calle 36 #46-66, Barranquilla",
+    lat: 10.984,
+    lng: -74.779,
+  },
+  {
+    id: "7",
+    nombre: "Playa Puerto Colombia",
+    categoria: "gratis",
+    precio: "$",
+    precioDesde: "Gratis (parqueadero desde $5.000)",
+    distancia: "18 km",
+    imagen: IMAGENES_LUGARES[6],
+    imagenesExtra: [IMAGENES_EXTRA[6], IMAGENES_EXTRA[7]],
+    descripcion:
+      "A pocos minutos de Barranquilla, la playa de Puerto Colombia invita a desconectarse. Puesto de comidas, brisa y atardeceres inolvidables. Perfecto para un día de sol y mar.",
+    horario: "Abierto todo el día",
+    horarioSlots: [{ dias: [0, 1, 2, 3, 4, 5, 6], desde: "00:00", hasta: "23:59" }],
+    direccion: "Puerto Colombia, Atlántico",
+    lat: 11.019,
+    lng: -74.876,
+  },
+  {
+    id: "8",
+    nombre: "Bar La Cueva",
+    categoria: "rumba",
+    precio: "$$",
+    precioDesde: "Desde $18.000",
+    distancia: "2.1 km",
+    imagen: IMAGENES_LUGARES[7],
+    imagenesExtra: [IMAGENES_EXTRA[7], IMAGENES_EXTRA[0]],
+    descripcion:
+      "Referente de la vida nocturna y la bohemia barranquillera. Música en vivo, tertulias y el mejor ambiente para cerrar la noche. Cuna de artistas y escritores del Caribe.",
+    horario: "Lun–Sáb 6:00 p. m. – 2:00 a. m.",
+    horarioSlots: [{ dias: [1, 2, 3, 4, 5, 6], desde: "18:00", hasta: "02:00" }],
+    direccion: "Calle 33 #43-127, Barranquilla",
+    telefono: "+57 305 555 0123",
+    lat: 10.989,
+    lng: -74.784,
   },
 ];
 
@@ -168,6 +233,16 @@ export function getDistanciaNumerica(distancia: string): number {
 function parseHoraMin(hhmm: string): number {
   const [h, m] = hhmm.split(":").map(Number);
   return (h ?? 0) * 60 + (m ?? 0);
+}
+
+/** Plan del día: primero un lugar abierto ahora, si no hay ninguno, uno por día del año (estable) */
+export function getPlanDelDia(): Lugar {
+  const abiertos = LUGARES_BARRANQUILLA.filter((l) => isAbiertoAhora(l));
+  if (abiertos.length > 0) return abiertos[0];
+  const start = new Date(new Date().getFullYear(), 0, 0).getTime();
+  const dayOfYear = Math.floor((Date.now() - start) / (24 * 60 * 60 * 1000));
+  const index = dayOfYear % LUGARES_BARRANQUILLA.length;
+  return LUGARES_BARRANQUILLA[index];
 }
 
 /** True si el lugar tiene horarioSlots y la hora actual cae en algún slot */

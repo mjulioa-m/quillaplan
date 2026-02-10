@@ -4,10 +4,21 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --surface: #ffffff;
+  --border: rgba(251, 191, 36, 0.3);
+  --muted: rgba(24, 24, 24, 0.6);
   /* QuillaPlan - Estética Barranquillera Moderna */
   --quilla-primary: #FF6B00;
   --quilla-carnival: #FFD700;
   --quilla-white: #ffffff;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --surface: #171717;
+  --border: rgba(255, 255, 255, 0.1);
+  --muted: rgba(250, 250, 250, 0.6);
 }
 
 @theme inline {

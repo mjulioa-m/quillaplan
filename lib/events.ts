@@ -98,6 +98,11 @@ export function getEventosHoy(): Evento[] {
   return getEventos().filter((e) => e.fecha === hoyStr);
 }
 
+export function getEventosManana(): Evento[] {
+  const mananaStr = siguienteDia(1);
+  return getEventosPorFecha(mananaStr, mananaStr);
+}
+
 export function getEventosEstaSemana(): Evento[] {
   const inicio = hoy();
   const fin = siguienteDia(7);

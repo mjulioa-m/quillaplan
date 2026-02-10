@@ -61,7 +61,7 @@ export default function MapaView({ lugares }: MapaViewProps) {
   }, []);
 
   return (
-    <div className="h-full w-full min-h-[400px] rounded-2xl overflow-hidden border border-amber-100 bg-amber-50/50 [&_.leaflet-container]:z-0">
+    <div className="h-full w-full min-h-[400px] rounded-2xl overflow-hidden border border-amber-100 dark:border-gray-700 bg-amber-50/50 dark:bg-gray-900/50 [&_.leaflet-container]:z-0">
       <MapContainer
         center={[10.9878, -74.788]}
         zoom={13}

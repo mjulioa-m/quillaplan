@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -9,16 +10,43 @@ import {
   Navigation,
   Sparkles,
   Banknote,
+  Globe,
+  CalendarCheck,
 } from "lucide-react";
 import { getLugarById, getCategoriaLabel } from "@/lib/places";
 import SharePlanButton from "./SharePlanButton";
 import WhatsAppShareButton from "./WhatsAppShareButton";
+import FacebookShareButton from "./FacebookShareButton";
 import FavoriteButton from "./FavoriteButton";
 import IreSection from "./IreSection";
 import CopyAddressButton from "./CopyAddressButton";
 
 interface PageProps {
   params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { id } = await params;
+  const lugar = getLugarById(id);
+  if (!lugar)
+    return { title: "Plan no encontrado - QuillaPlan" };
+  const description =
+    lugar.descripcion.slice(0, 160) + (lugar.descripcion.length > 160 ? "…" : "");
+  return {
+    title: `${lugar.nombre} - QuillaPlan`,
+    description,
+    openGraph: {
+      title: `${lugar.nombre} - QuillaPlan`,
+      description: `Plan en Barranquilla: ${lugar.nombre}. ${description}`,
+      images: [{ url: lugar.imagen, width: 800, height: 600, alt: lugar.nombre }],
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${lugar.nombre} - QuillaPlan`,
+      description,
+    },
+  };
 }
 
 export default async function PlanPage({ params }: PageProps) {
@@ -30,7 +58,7 @@ export default async function PlanPage({ params }: PageProps) {
   const categoriaLabel = getCategoriaLabel(lugar.categoria);
 
   return (
-    <div className="min-h-screen flex flex-col w-full bg-[#fefdfb] overflow-x-hidden mx-auto max-w-[450px] md:max-w-[680px] md:px-6 md:shadow-xl md:shadow-amber-900/5 md:rounded-3xl md:my-6 md:overflow-hidden">
+    <div className="min-h-screen flex flex-col w-full bg-[#fefdfb] dark:bg-gray-950 overflow-x-hidden mx-auto max-w-[450px] md:max-w-[680px] md:px-6 md:shadow-xl md:shadow-amber-900/5 dark:md:shadow-none md:rounded-3xl md:my-6 md:overflow-hidden">
       {/* Header flotante sobre la imagen */}
       <header className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between h-16 px-4 bg-gradient-to-b from-black/40 to-transparent">
         <Link
@@ -79,8 +107,8 @@ export default async function PlanPage({ params }: PageProps) {
 
         {/* Galería de fotos */}
         {(lugar.imagenesExtra?.length ?? 0) > 0 && (
-          <div className="px-4 md:px-6 py-3 bg-white/80">
-            <p className="text-xs font-semibold text-amber-900/60 uppercase tracking-wider mb-2">
+          <div className="px-4 md:px-6 py-3 bg-white/80 dark:bg-gray-900/80">
+            <p className="text-xs font-semibold text-amber-900/60 dark:text-gray-400 uppercase tracking-wider mb-2">
               Más fotos
             </p>
             <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
@@ -104,74 +132,74 @@ export default async function PlanPage({ params }: PageProps) {
 
         {/* Contenido */}
         <div className="flex-1 px-4 md:px-6 -mt-1 relative z-10">
-          <div className="rounded-t-3xl bg-white/95 backdrop-blur-sm border border-b-0 border-amber-100 shadow-[0_-8px_30px_rgba(255,107,0,0.06)] pt-6 pb-8 px-5 md:px-6">
+          <div className="rounded-t-3xl bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border border-b-0 border-amber-100 dark:border-gray-800 shadow-[0_-8px_30px_rgba(255,107,0,0.06)] dark:shadow-none pt-6 pb-8 px-5 md:px-6">
             {/* Descripción */}
             <div className="flex items-center gap-2 mb-4">
               <Sparkles className="h-5 w-5 text-[#FF6B00]" aria-hidden />
-              <h2 className="text-sm font-bold uppercase tracking-wider text-amber-900/70">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-amber-900/70 dark:text-gray-400">
                 Sobre este plan
               </h2>
             </div>
-            <p className="text-[#171717]/90 leading-relaxed text-base md:text-lg">
+            <p className="text-[#171717]/90 dark:text-gray-300 leading-relaxed text-base md:text-lg">
               {lugar.descripcion}
             </p>
 
             {/* Información práctica */}
             <div className="mt-8">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-amber-900/70 mb-4">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-amber-900/70 dark:text-gray-400 mb-4">
                 Información práctica
               </h2>
               <div className="grid gap-3 md:grid-cols-1">
-                <div className="flex items-start gap-4 rounded-2xl bg-amber-50/80 border border-amber-100/80 p-4">
+                <div className="flex items-start gap-4 rounded-2xl bg-amber-50/80 dark:bg-gray-800/80 border border-amber-100/80 dark:border-gray-700 p-4">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FF6B00] text-white shadow-md shadow-[#FF6B00]/25">
                     <Banknote className="h-5 w-5" aria-hidden />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold uppercase tracking-wider text-amber-700/80">
+                    <p className="text-xs font-bold uppercase tracking-wider text-amber-700/80 dark:text-gray-400">
                       Precio
                     </p>
-                    <p className="mt-0.5 text-[#171717] font-semibold">
+                    <p className="mt-0.5 text-[#171717] dark:text-gray-200 font-semibold">
                       {lugar.precioDesde}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-start gap-4 rounded-2xl bg-amber-50/80 border border-amber-100/80 p-4">
+                <div className="flex items-start gap-4 rounded-2xl bg-amber-50/80 dark:bg-gray-800/80 border border-amber-100/80 dark:border-gray-700 p-4">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FF6B00] text-white shadow-md shadow-[#FF6B00]/25">
                     <Clock className="h-5 w-5" aria-hidden />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold uppercase tracking-wider text-amber-700/80">
+                    <p className="text-xs font-bold uppercase tracking-wider text-amber-700/80 dark:text-gray-400">
                       Horario
                     </p>
-                    <p className="mt-0.5 text-[#171717] font-semibold">
+                    <p className="mt-0.5 text-[#171717] dark:text-gray-200 font-semibold">
                       {lugar.horario}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-start gap-4 rounded-2xl bg-amber-50/80 border border-amber-100/80 p-4">
+                <div className="flex items-start gap-4 rounded-2xl bg-amber-50/80 dark:bg-gray-800/80 border border-amber-100/80 dark:border-gray-700 p-4">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FF6B00] text-white shadow-md shadow-[#FF6B00]/25">
                     <MapPin className="h-5 w-5" aria-hidden />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold uppercase tracking-wider text-amber-700/80">
+                    <p className="text-xs font-bold uppercase tracking-wider text-amber-700/80 dark:text-gray-400">
                       Dirección
                     </p>
-                    <p className="mt-0.5 text-[#171717] font-semibold">
+                    <p className="mt-0.5 text-[#171717] dark:text-gray-200 font-semibold">
                       {lugar.direccion}
                     </p>
                     <CopyAddressButton direccion={lugar.direccion} />
                   </div>
                 </div>
                 {lugar.telefono && (
-                  <div className="flex items-start gap-4 rounded-2xl bg-amber-50/80 border border-amber-100/80 p-4">
+                  <div className="flex items-start gap-4 rounded-2xl bg-amber-50/80 dark:bg-gray-800/80 border border-amber-100/80 dark:border-gray-700 p-4">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FF6B00] text-white shadow-md shadow-[#FF6B00]/25">
                       <Phone className="h-5 w-5" aria-hidden />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold uppercase tracking-wider text-amber-700/80">
+                      <p className="text-xs font-bold uppercase tracking-wider text-amber-700/80 dark:text-gray-400">
                         Teléfono
                       </p>
-                      <p className="mt-0.5 font-semibold text-[#171717]">
+                      <p className="mt-0.5 font-semibold text-[#171717] dark:text-gray-200">
                         {lugar.telefono}
                       </p>
                       <a
@@ -181,6 +209,37 @@ export default async function PlanPage({ params }: PageProps) {
                         <Phone className="h-4 w-4" aria-hidden />
                         Llamar
                       </a>
+                    </div>
+                  </div>
+                )}
+                {(lugar.sitioWeb || lugar.reservaUrl) && (
+                  <div className="flex items-start gap-4 rounded-2xl bg-amber-50/80 dark:bg-gray-800/80 border border-amber-100/80 dark:border-gray-700 p-4">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FF6B00] text-white shadow-md shadow-[#FF6B00]/25">
+                      <Globe className="h-5 w-5" aria-hidden />
+                    </div>
+                    <div className="min-w-0 flex-1 flex flex-wrap gap-2">
+                      {lugar.sitioWeb && (
+                        <a
+                          href={lugar.sitioWeb}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 rounded-xl bg-white border border-amber-200 px-4 py-2.5 text-sm font-bold text-[#FF6B00] hover:bg-amber-50 transition-colors"
+                        >
+                          <Globe className="h-4 w-4" aria-hidden />
+                          Sitio web
+                        </a>
+                      )}
+                      {lugar.reservaUrl && (
+                        <a
+                          href={lugar.reservaUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF6B00] text-white px-4 py-2.5 text-sm font-bold shadow-md shadow-[#FF6B00]/25 hover:bg-[#e55f00] transition-colors"
+                        >
+                          <CalendarCheck className="h-4 w-4" aria-hidden />
+                          Reservar
+                        </a>
+                      )}
                     </div>
                   </div>
                 )}
@@ -214,6 +273,10 @@ export default async function PlanPage({ params }: PageProps) {
                 path={`/plan/${lugar.id}`}
                 title={lugar.nombre}
                 text={`Mira este plan en Barranquilla: ${lugar.nombre} - QuillaPlan`}
+              />
+              <FacebookShareButton
+                path={`/plan/${lugar.id}`}
+                title={lugar.nombre}
               />
             </div>
           </div>

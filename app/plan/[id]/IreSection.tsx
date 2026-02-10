@@ -34,25 +34,25 @@ export default function IreSection({ lugarId, lugarNombre }: IreSectionProps) {
   }
 
   return (
-    <div className="mt-6 rounded-2xl bg-amber-50/80 border border-amber-100/80 p-4">
+    <div className="mt-6 rounded-2xl bg-amber-50/80 dark:bg-gray-800/80 border border-amber-100/80 dark:border-gray-700 p-4">
       <div className="flex items-center gap-2 mb-2">
         <Users className="h-5 w-5 text-[#FF6B00]" aria-hidden />
         <h2 className="text-sm font-bold uppercase tracking-wider text-amber-900/70">
           ¿Vas a ir?
         </h2>
       </div>
-      <p className="text-[#171717] font-semibold mb-3">
+      <p className="text-[#171717] dark:text-gray-200 font-semibold mb-3">
         {voy ? (
           <>
             <span className="text-[#FF6B00]">Tú irás a las {hora}.</span>
             <br />
-            <span className="text-amber-900/70 text-sm font-normal">
+            <span className="text-amber-900/70 dark:text-gray-400 text-sm font-normal">
               {count} {count === 1 ? "persona irá" : "personas irán"}
             </span>
           </>
         ) : (
           <>
-            <span className="text-amber-900/80">
+            <span className="text-amber-900/80 dark:text-gray-400">
               {count === 0
                 ? "Sé el primero en decir que irás."
                 : `${count} ${count === 1 ? "persona irá" : "personas irán"}.`}
