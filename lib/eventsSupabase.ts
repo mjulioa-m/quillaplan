@@ -9,6 +9,9 @@ type EventoRow = {
   hora: string;
   descripcion: string | null;
   instagram_post_url: string | null;
+  imagen1: string | null;
+  imagen2: string | null;
+  imagen3: string | null;
 };
 
 function rowToEvento(r: EventoRow): Evento {
@@ -20,7 +23,21 @@ function rowToEvento(r: EventoRow): Evento {
     hora: r.hora,
     descripcion: r.descripcion ?? undefined,
     instagramPostUrl: r.instagram_post_url ?? undefined,
+    imagen1: r.imagen1 ?? undefined,
+    imagen2: r.imagen2 ?? undefined,
+    imagen3: r.imagen3 ?? undefined,
   };
+}
+
+/** Evento por ID (para página de detalle). */
+export async function getEventoById(id: string): Promise<Evento | null> {
+  const { data, error } = await supabase
+    .from("eventos")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? rowToEvento(data as EventoRow) : null;
 }
 
 /** Eventos entre dos fechas (inclusive). Formato fecha: YYYY-MM-DD */

@@ -497,11 +497,29 @@ export default function Home() {
                     <li key={ev.id}>
                       <div className="flex gap-4 items-center rounded-2xl bg-white dark:bg-stone-900 border border-amber-100/80 dark:border-stone-700 p-4 shadow-sm hover:shadow-md hover:border-amber-200/80 dark:hover:border-stone-600 transition-all">
                         <Link
-                          href={`/plan/${ev.lugarId}`}
+                          href={`/evento/${ev.id}`}
                           className="flex gap-4 min-w-0 flex-1"
                         >
-                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#FF6B00] text-white font-bold text-sm">
-                            {ev.fecha.slice(8, 10)}/{ev.fecha.slice(5, 7)}
+                          <div className="relative h-14 w-14 shrink-0 rounded-xl overflow-hidden bg-amber-100 dark:bg-stone-800">
+                            {(ev.imagen1 ?? lugar?.imagen) ? (
+                              <>
+                                <Image
+                                  src={ev.imagen1 ?? lugar!.imagen}
+                                  alt=""
+                                  fill
+                                  className="object-cover"
+                                  sizes="56px"
+                                  loading="lazy"
+                                />
+                                <span className="absolute bottom-0.5 right-0.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                  {ev.fecha.slice(8, 10)}/{ev.fecha.slice(5, 7)}
+                                </span>
+                              </>
+                            ) : (
+                              <span className="absolute inset-0 flex items-center justify-center bg-[#FF6B00] text-white font-bold text-xs">
+                                {ev.fecha.slice(8, 10)}/{ev.fecha.slice(5, 7)}
+                              </span>
+                            )}
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="font-bold text-[#171717] dark:text-stone-100">{ev.titulo}</p>

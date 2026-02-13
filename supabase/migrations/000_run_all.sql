@@ -57,7 +57,10 @@ create table if not exists public.eventos (
   fecha date not null,
   hora text not null,
   descripcion text,
-  instagram_post_url text
+  instagram_post_url text,
+  imagen1 text,
+  imagen2 text,
+  imagen3 text
 );
 create index if not exists idx_eventos_lugar_id on public.eventos(lugar_id);
 create index if not exists idx_eventos_fecha on public.eventos(fecha);

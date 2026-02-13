@@ -7,6 +7,10 @@ export interface Evento {
   descripcion?: string;
   /** URL de la publicación del evento en Instagram */
   instagramPostUrl?: string;
+  /** URLs de imágenes propias del evento (opcional; si no hay, se usa la del lugar) */
+  imagen1?: string;
+  imagen2?: string;
+  imagen3?: string;
 }
 
 function hoy() {
