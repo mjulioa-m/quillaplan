@@ -1,70 +1,72 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { supabase } from "./supabase";
+import { getDeviceId } from "./deviceId";
 
-const STORAGE_KEY = "quillaplan-ire";
-
-type IreData = Record<string, { hora: string }>;
-
-function loadIre(): IreData {
-  if (typeof window === "undefined") return {};
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return {};
-    const data = JSON.parse(raw) as IreData;
-    return data && typeof data === "object" ? data : {};
-  } catch {
-    return {};
-  }
-}
-
-function saveIre(data: IreData) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch {
-    // ignore
-  }
-}
+type IreRow = { device_id: string; lugar_id: string; hora: string };
 
 export function useIre(lugarId: string) {
-  const [data, setData] = useState<IreData>({});
+  const [count, setCount] = useState(0);
+  const [voy, setVoy] = useState(false);
+  const [hora, setHoraState] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    setData(loadIre());
-  }, []);
-
-  const miIre = data[lugarId] ?? null;
-  const voy = Boolean(miIre);
-  const hora = miIre?.hora ?? null;
-  const count = voy ? 1 : 0;
-
-  const setIre = useCallback(
-    (hora: string) => {
-      setData((prev) => {
-        const next = { ...prev, [lugarId]: { hora } };
-        saveIre(next);
-        return next;
-      });
-    },
-    [lugarId]
-  );
-
-  const removeIre = useCallback(() => {
-    setData((prev) => {
-      const next = { ...prev };
-      delete next[lugarId];
-      saveIre(next);
-      return next;
-    });
+  const refresh = useCallback(async () => {
+    const deviceId = getDeviceId();
+    setLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from("ire")
+        .select("device_id, lugar_id, hora")
+        .eq("lugar_id", lugarId);
+      if (error) throw error;
+      const rows = (data ?? []) as IreRow[];
+      setCount(rows.length);
+      const mine = deviceId ? rows.find((r) => r.device_id === deviceId) : null;
+      setVoy(Boolean(mine));
+      setHoraState(mine?.hora ?? null);
+    } catch {
+      setCount(0);
+      setVoy(false);
+      setHoraState(null);
+    } finally {
+      setLoading(false);
+    }
   }, [lugarId]);
 
-  return { count, voy, hora, setIre, removeIre };
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  const setIre = useCallback(
+    async (horaValue: string) => {
+      const deviceId = getDeviceId();
+      if (!deviceId) return;
+      try {
+        await supabase.from("ire").upsert(
+          { device_id: deviceId, lugar_id: lugarId, hora: horaValue },
+          { onConflict: ["device_id", "lugar_id"] }
+        );
+        await refresh();
+      } catch {
+        await refresh();
+      }
+    },
+    [lugarId, refresh]
+  );
+
+  const removeIre = useCallback(async () => {
+    const deviceId = getDeviceId();
+    if (!deviceId) return;
+    try {
+      await supabase.from("ire").delete().eq("device_id", deviceId).eq("lugar_id", lugarId);
+      await refresh();
+    } catch {
+      await refresh();
+    }
+  }, [lugarId, refresh]);
+
+  return { count, voy, hora: hora, setIre, removeIre, loading };
 }
 
-/** Devuelve el contador de "iré" para un lugar (para usar en listados sin hook por ítem) */
-export function getIreCount(lugarId: string): number {
-  if (typeof window === "undefined") return 0;
-  const data = loadIre();
-  return data[lugarId] ? 1 : 0;
-}

@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+/* Hacer que dark: de Tailwind dependa de la clase .dark en html (no solo del sistema) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -13,12 +16,16 @@
   --quilla-white: #ffffff;
 }
 
+/* Modo oscuro: paleta cálida (stone) + acentos naranja/ámbar */
 .dark {
-  --background: #0a0a0a;
-  --foreground: #fafafa;
-  --surface: #171717;
-  --border: rgba(255, 255, 255, 0.1);
-  --muted: rgba(250, 250, 250, 0.6);
+  --background: #0c0a09;
+  --foreground: #fafaf9;
+  --surface: #1c1917;
+  --surface-elevated: #292524;
+  --border: #292524;
+  --muted: #a8a29e;
+  --quilla-primary: #ff7a1a;
+  --quilla-carnival: #fbbf24;
 }
 
 @theme inline {
@@ -34,6 +41,12 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Accesibilidad: focus visible para teclado */
+*:focus-visible {
+  outline: 2px solid var(--quilla-primary, #FF6B00);
+  outline-offset: 2px;
 }
 
 /* Evitar scroll horizontal en PWA */

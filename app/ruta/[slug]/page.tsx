@@ -4,18 +4,26 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin, ChevronRight } from "lucide-react";
 import { getRutaBySlug, getLugaresParaRuta, RUTAS } from "@/lib/rutas";
 import { getCategoriaLabel } from "@/lib/places";
+import { getLugaresByIdsFromSupabase } from "@/lib/placesSupabase";
+import { getRutaBySlugFromSupabase, getRutasFromSupabase } from "@/lib/rutasSupabase";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  try {
+    const rutas = await getRutasFromSupabase();
+    if (rutas.length > 0) return rutas.map((r) => ({ slug: r.slug }));
+  } catch {
+    // fallback si Supabase no está disponible en build
+  }
   return RUTAS.map((r) => ({ slug: r.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
-  const ruta = getRutaBySlug(slug);
+  const ruta = (await getRutaBySlugFromSupabase(slug)) ?? getRutaBySlug(slug);
   if (!ruta) return { title: "Ruta no encontrada - QuillaPlan" };
   return {
     title: `${ruta.titulo} - QuillaPlan`,
@@ -25,23 +33,24 @@ export async function generateMetadata({ params }: PageProps) {
 
 export default async function RutaPage({ params }: PageProps) {
   const { slug } = await params;
-  const ruta = getRutaBySlug(slug);
+  const ruta = (await getRutaBySlugFromSupabase(slug)) ?? getRutaBySlug(slug);
 
   if (!ruta) notFound();
 
-  const lugares = getLugaresParaRuta(ruta);
+  const fromDb = await getLugaresByIdsFromSupabase(ruta.lugarIds);
+  const lugares = fromDb.length > 0 ? fromDb : getLugaresParaRuta(ruta);
 
   return (
-    <div className="min-h-screen flex flex-col w-full bg-[#fefdfb] dark:bg-gray-950 overflow-x-hidden mx-auto max-w-[450px] md:max-w-[680px] md:px-6 md:shadow-xl md:rounded-3xl md:my-6 md:overflow-hidden">
-      <header className="sticky top-0 z-20 flex items-center justify-between h-16 px-4 border-b border-amber-100/50 dark:border-gray-800 bg-[#fefdfb]/95 dark:bg-gray-950/95 backdrop-blur-sm">
+    <div className="min-h-screen flex flex-col w-full bg-[#fefdfb] dark:bg-stone-950 overflow-x-hidden mx-auto max-w-[450px] md:max-w-[680px] md:px-6 md:shadow-xl md:rounded-3xl md:my-6 md:overflow-hidden">
+      <header className="sticky top-0 z-20 flex items-center justify-between h-16 px-4 border-b border-amber-100/50 dark:border-stone-800 bg-[#fefdfb]/95 dark:bg-stone-950/98 backdrop-blur-sm">
         <Link
           href="/"
-          className="flex items-center justify-center h-10 w-10 rounded-full bg-white dark:bg-gray-800 border border-amber-200 dark:border-gray-700 text-[#171717] dark:text-gray-200 hover:bg-amber-50 dark:hover:bg-gray-700 transition-all"
+          className="flex items-center justify-center h-10 w-10 rounded-full bg-white dark:bg-stone-900 border border-amber-200 dark:border-stone-700 text-[#171717] dark:text-stone-200 hover:bg-amber-50 dark:hover:bg-stone-700/80 transition-all"
           aria-label="Volver al inicio"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden />
         </Link>
-        <span className="text-xs font-semibold text-amber-700/80 dark:text-gray-400 uppercase tracking-widest">
+        <span className="text-xs font-semibold text-amber-700/80 dark:text-stone-400 uppercase tracking-widest">
           Ruta
         </span>
         <div className="w-10" />
@@ -52,10 +61,10 @@ export default async function RutaPage({ params }: PageProps) {
           <span className="text-4xl mb-3 block" aria-hidden>
             {ruta.emoji}
           </span>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[#171717] dark:text-gray-100 tracking-tight">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-[#171717] dark:text-stone-100 tracking-tight">
             {ruta.titulo}
           </h1>
-          <p className="mt-2 text-[#171717]/80 dark:text-gray-400 leading-relaxed">
+          <p className="mt-2 text-[#171717]/80 dark:text-stone-400 leading-relaxed">
             {ruta.descripcion}
           </p>
         </div>
@@ -71,9 +80,9 @@ export default async function RutaPage({ params }: PageProps) {
               </div>
               <Link
                 href={`/plan/${lugar.id}`}
-                className="group flex-1 flex gap-4 rounded-2xl bg-white dark:bg-gray-800 border border-amber-100/80 dark:border-gray-700 p-4 shadow-sm hover:shadow-md hover:border-amber-200/80 dark:hover:border-gray-600 transition-all"
+                className="group flex-1 flex gap-4 rounded-2xl bg-white dark:bg-stone-900 border border-amber-100/80 dark:border-stone-700 p-4 shadow-sm hover:shadow-md hover:border-amber-200/80 dark:hover:border-stone-600 transition-all"
               >
-                <div className="relative shrink-0 w-20 h-20 md:w-24 md:h-24 rounded-xl overflow-hidden bg-amber-100 dark:bg-gray-700">
+                <div className="relative shrink-0 w-20 h-20 md:w-24 md:h-24 rounded-xl overflow-hidden bg-amber-100 dark:bg-stone-700/80">
                   <Image
                     src={lugar.imagen}
                     alt=""
@@ -86,10 +95,10 @@ export default async function RutaPage({ params }: PageProps) {
                   <span className="rounded-full bg-[#FF6B00]/20 dark:bg-[#FF6B00]/30 text-[#FF6B00] px-2.5 py-0.5 text-xs font-bold">
                     {getCategoriaLabel(lugar.categoria)}
                   </span>
-                  <h2 className="font-bold text-[#171717] dark:text-gray-100 text-lg mt-1.5">
+                  <h2 className="font-bold text-[#171717] dark:text-stone-100 text-lg mt-1.5">
                     {lugar.nombre}
                   </h2>
-                  <p className="text-sm text-amber-900/70 dark:text-gray-400 flex items-center gap-1 mt-0.5">
+                  <p className="text-sm text-amber-900/70 dark:text-stone-400 flex items-center gap-1 mt-0.5">
                     <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
                     {lugar.distancia} · {lugar.precioDesde}
                   </p>

@@ -39,11 +39,17 @@ function applyTheme(theme: Theme) {
   }
 }
 
+const defaultThemeValue = {
+  theme: "light" as Theme,
+  setTheme: (_: Theme) => {},
+  toggleTheme: () => {},
+};
+
 const ThemeContext = createContext<{
   theme: Theme;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
-} | null>(null);
+}>(defaultThemeValue);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("light");
@@ -72,19 +78,17 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setTheme(next);
   }, [theme, setTheme]);
 
-  if (!mounted) {
-    return <>{children}</>;
-  }
+  const value = mounted
+    ? { theme, setTheme, toggleTheme }
+    : defaultThemeValue;
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={value}>
       {children}
     </ThemeContext.Provider>
   );
 }
 
 export function useTheme() {
-  const ctx = useContext(ThemeContext);
-  if (!ctx) throw new Error("useTheme must be used within ThemeProvider");
-  return ctx;
+  return useContext(ThemeContext);
 }

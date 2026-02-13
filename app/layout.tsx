@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "./components/Toast";
 import { ThemeProvider } from "./components/ThemeProvider";
+import OfflineBanner from "./components/OfflineBanner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -49,6 +50,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans bg-[var(--background)] text-[var(--foreground)] min-h-screen h-screen overflow-x-hidden max-w-[100vw] transition-colors duration-200`}
       >
         <ThemeProvider>
+          <OfflineBanner />
           <ToastProvider>{children}</ToastProvider>
         </ThemeProvider>
       </body>

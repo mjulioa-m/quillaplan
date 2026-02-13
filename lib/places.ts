@@ -56,6 +56,10 @@ export interface Lugar {
   sitioWeb?: string;
   /** Enlace para reservar (mesa, entrada, etc.) */
   reservaUrl?: string;
+  /** Enlace para comprar entradas o acceder al plan (eventos, boletas) */
+  comprarUrl?: string;
+  /** Instagram del lugar (URL completa o handle, ej. https://instagram.com/lugar o @lugar) */
+  instagram?: string;
   /** Coordenadas para el mapa (Barranquilla) */
   lat: number;
   lng: number;
@@ -94,6 +98,9 @@ export const LUGARES_BARRANQUILLA: Lugar[] = [
     horarioSlots: [{ dias: [0, 4, 5, 6], desde: "20:00", hasta: "02:00" }],
     direccion: "Calle 33 #33-36, Barranquilla",
     telefono: "+57 305 123 4567",
+    sitioWeb: "https://latroja.com",
+    comprarUrl: "https://latroja.com/entradas",
+    instagram: "https://instagram.com/latrojabarranquilla",
     lat: 10.991,
     lng: -74.782,
   },
@@ -112,6 +119,8 @@ export const LUGARES_BARRANQUILLA: Lugar[] = [
     horarioSlots: [{ dias: [0, 2, 3, 4, 5, 6], desde: "09:00", hasta: "17:00" }],
     direccion: "Carrera 54 #49B-39, Barranquilla",
     sitioWeb: "https://www.carnavaldebarranquilla.org",
+    comprarUrl: "https://www.carnavaldebarranquilla.org/visita",
+    instagram: "https://instagram.com/museodelcarnaval",
     lat: 10.9885,
     lng: -74.781,
   },
@@ -201,6 +210,7 @@ export const LUGARES_BARRANQUILLA: Lugar[] = [
     horarioSlots: [{ dias: [1, 2, 3, 4, 5, 6], desde: "18:00", hasta: "02:00" }],
     direccion: "Calle 33 #43-127, Barranquilla",
     telefono: "+57 305 555 0123",
+    instagram: "https://instagram.com/barlacueva",
     lat: 10.989,
     lng: -74.784,
   },
@@ -237,12 +247,18 @@ function parseHoraMin(hhmm: string): number {
 
 /** Plan del día: primero un lugar abierto ahora, si no hay ninguno, uno por día del año (estable) */
 export function getPlanDelDia(): Lugar {
-  const abiertos = LUGARES_BARRANQUILLA.filter((l) => isAbiertoAhora(l));
+  return getPlanDelDiaFromLugares(LUGARES_BARRANQUILLA);
+}
+
+/** Plan del día a partir de una lista de lugares (p. ej. desde Supabase). */
+export function getPlanDelDiaFromLugares(lugares: Lugar[]): Lugar {
+  if (lugares.length === 0) return LUGARES_BARRANQUILLA[0];
+  const abiertos = lugares.filter((l) => isAbiertoAhora(l));
   if (abiertos.length > 0) return abiertos[0];
   const start = new Date(new Date().getFullYear(), 0, 0).getTime();
   const dayOfYear = Math.floor((Date.now() - start) / (24 * 60 * 60 * 1000));
-  const index = dayOfYear % LUGARES_BARRANQUILLA.length;
-  return LUGARES_BARRANQUILLA[index];
+  const index = dayOfYear % lugares.length;
+  return lugares[index];
 }
 
 /** True si el lugar tiene horarioSlots y la hora actual cae en algún slot */

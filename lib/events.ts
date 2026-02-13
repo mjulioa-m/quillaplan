@@ -5,6 +5,8 @@ export interface Evento {
   fecha: string;
   hora: string;
   descripcion?: string;
+  /** URL de la publicación del evento en Instagram */
+  instagramPostUrl?: string;
 }
 
 function hoy() {
@@ -43,6 +45,7 @@ export function getEventos(): Evento[] {
       fecha: hoy(),
       hora: "17:00",
       descripcion: "Recorrido por el Malecón al atardecer.",
+      instagramPostUrl: "https://instagram.com/p/ejemplo-malecon",
     },
     {
       id: "e2",
@@ -51,6 +54,7 @@ export function getEventos(): Evento[] {
       fecha: siguienteJueves(),
       hora: "21:00",
       descripcion: "Orquesta en vivo.",
+      instagramPostUrl: "https://instagram.com/p/ejemplo-latroja",
     },
     {
       id: "e3",
@@ -59,6 +63,7 @@ export function getEventos(): Evento[] {
       fecha: hoy(),
       hora: "10:00",
       descripcion: "Recorrido por la historia del Carnaval.",
+      instagramPostUrl: "https://instagram.com/p/ejemplo-museo",
     },
     {
       id: "e4",

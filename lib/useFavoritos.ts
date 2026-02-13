@@ -1,51 +1,72 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-
-const STORAGE_KEY = "quillaplan-favoritos";
-
-function loadFavoritos(): Set<string> {
-  if (typeof window === "undefined") return new Set();
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return new Set();
-    const arr = JSON.parse(raw) as string[];
-    return new Set(Array.isArray(arr) ? arr : []);
-  } catch {
-    return new Set();
-  }
-}
-
-function saveFavoritos(ids: Set<string>) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...ids]));
-  } catch {
-    // ignore
-  }
-}
+import { supabase } from "./supabase";
+import { getDeviceId } from "./deviceId";
 
 export function useFavoritos() {
   const [favoritos, setFavoritos] = useState<Set<string>>(new Set());
+  const [loading, setLoading] = useState(true);
+
+  const refresh = useCallback(async () => {
+    const deviceId = getDeviceId();
+    if (!deviceId) {
+      setFavoritos(new Set());
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from("favoritos")
+        .select("lugar_id")
+        .eq("device_id", deviceId);
+      if (error) throw error;
+      const ids = new Set((data ?? []).map((r) => r.lugar_id));
+      setFavoritos(ids);
+    } catch {
+      setFavoritos(new Set());
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    setFavoritos(loadFavoritos());
-  }, []);
+    refresh();
+  }, [refresh]);
 
-  const toggle = useCallback((lugarId: string) => {
-    setFavoritos((prev) => {
-      const next = new Set(prev);
-      if (next.has(lugarId)) next.delete(lugarId);
-      else next.add(lugarId);
-      saveFavoritos(next);
-      return next;
-    });
-  }, []);
+  const toggle = useCallback(
+    async (lugarId: string) => {
+      const deviceId = getDeviceId();
+      if (!deviceId) return;
+      const isCurrently = favoritos.has(lugarId);
+      try {
+        if (isCurrently) {
+          await supabase
+            .from("favoritos")
+            .delete()
+            .eq("device_id", deviceId)
+            .eq("lugar_id", lugarId);
+          setFavoritos((prev) => {
+            const next = new Set(prev);
+            next.delete(lugarId);
+            return next;
+          });
+        } else {
+          await supabase.from("favoritos").insert({ device_id: deviceId, lugar_id: lugarId });
+          setFavoritos((prev) => new Set(prev).add(lugarId));
+        }
+      } catch {
+        await refresh();
+      }
+    },
+    [favoritos, refresh]
+  );
 
   const isFavorito = useCallback(
     (lugarId: string) => favoritos.has(lugarId),
     [favoritos]
   );
 
-  return { favoritos, toggle, isFavorito };
+  return { favoritos, toggle, isFavorito, loading };
 }
